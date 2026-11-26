@@ -1,19 +1,45 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import Header from '../Header/Header.jsx'
 import Footer from '../Footer/Footer.jsx'
 import Main from '../Main/Main.jsx'
 import SavedNews from '../SavedNews/SavedNews.jsx'
 import ModalWithForm from '../ModalWithForm/ModalWithForm.jsx'
+import { searchNews } from '../../utils/newsApi.js'
 import './App.css'
 
 function HomePage({ onSignIn }) {
-  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState({ status: 'idle' })
+  const activeRequest = useRef(null)
+
+  useEffect(() => () => activeRequest.current?.abort(), [])
+
+  async function handleSearch(query) {
+    activeRequest.current?.abort()
+    const request = new AbortController()
+    activeRequest.current = request
+    setSearch({ status: 'loading' })
+
+    try {
+      const articles = await searchNews(query, request.signal)
+      if (!request.signal.aborted) {
+        setSearch({ status: 'success', articles, visibleCount: 3 })
+      }
+    } catch (error) {
+      if (!request.signal.aborted) {
+        setSearch({ status: 'error', message: error.message })
+      }
+    }
+  }
+
+  function showMore() {
+    setSearch((current) => ({ ...current, visibleCount: current.visibleCount + 3 }))
+  }
 
   return (
     <>
-      <Header onSignIn={onSignIn} onSearch={setQuery} />
-      <Main query={query} />
+      <Header onSignIn={onSignIn} onSearch={handleSearch} />
+      <Main search={search} onShowMore={showMore} />
     </>
   )
 }

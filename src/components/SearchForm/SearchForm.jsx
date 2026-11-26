@@ -18,6 +18,7 @@ export default function SearchForm({ onSearch }) {
         <input
           id="news-query"
           type="search"
+          maxLength={500}
           placeholder="Enter topic"
           value={value}
           aria-invalid={error || undefined}

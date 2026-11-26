@@ -1,26 +1,32 @@
 import About from '../About/About.jsx'
 import NewsCard from '../NewsCard/NewsCard.jsx'
-import { articles } from '../../utils/articles.js'
+import Preloader from '../Preloader/Preloader.jsx'
 
-export default function Main({ query }) {
-  const term = query.toLowerCase()
-  const results = articles.filter(({ title, description, tags }) =>
-    [title, description, ...tags].some((text) => text.toLowerCase().includes(term)),
-  )
+export default function Main({ search, onShowMore }) {
+  const { status, articles, visibleCount, message } = search
 
   return (
     <main>
-      {query && (
+      {status !== 'idle' && (
         <section className="results" aria-labelledby="results-title">
           <div className="page-width">
             <h2 id="results-title">Search results</h2>
-            <p role="status" className="results__status">
-              {results.length ? 'Showing sample articles.' : 'No sample articles found.'}
-            </p>
-            {results.length > 0 && (
-              <ul className="news-grid">
-                {results.map((article) => <li key={article.id}><NewsCard article={article} /></li>)}
-              </ul>
+            {status === 'loading' && <Preloader />}
+            {status === 'error' && <p role="alert">{message}</p>}
+            {status === 'success' && articles.length === 0 && (
+              <p role="status">Nothing found. Try a different keyword.</p>
+            )}
+            {status === 'success' && articles.length > 0 && (
+              <>
+                <ul className="news-grid">
+                  {articles.slice(0, visibleCount).map((article) => (
+                    <li key={article.url}><NewsCard article={article} /></li>
+                  ))}
+                </ul>
+                {visibleCount < articles.length && (
+                  <button className="results__more" type="button" onClick={onShowMore}>Show more</button>
+                )}
+              </>
             )}
           </div>
         </section>

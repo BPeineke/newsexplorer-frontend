@@ -11,3 +11,14 @@ npm ci
 npm run dev
 npm run build
 ```
+
+## Live news search
+
+Copy `.env.example` to `.env.local` and set `NEWS_API_KEY` to your
+[NewsAPI key](https://newsapi.org/register). Restart Vite after changing the file.
+The key is read server-side and must stay out of Git and client-side `VITE_*` variables.
+
+Both `npm run dev` and `npm run preview` serve the local `/api/news` endpoint.
+For a hosted build, deploy a same-origin `/api/news?q=...` server endpoint using
+the same response contract. Vite's preview server is for local checks.
+Check the NewsAPI plan terms before deploying.
