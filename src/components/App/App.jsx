@@ -8,7 +8,7 @@ import ModalWithForm from '../ModalWithForm/ModalWithForm.jsx'
 import { searchNews } from '../../utils/newsApi.js'
 import './App.css'
 
-function HomePage({ onSignIn }) {
+function HomePage({ onSignIn, savedArticles, onToggleSaved }) {
   const [search, setSearch] = useState({ status: 'idle' })
   const activeRequest = useRef(null)
 
@@ -39,12 +39,39 @@ function HomePage({ onSignIn }) {
   return (
     <>
       <Header onSignIn={onSignIn} onSearch={handleSearch} />
-      <Main search={search} onShowMore={showMore} />
+      <Main search={search} onShowMore={showMore} savedArticles={savedArticles} onToggleSaved={onToggleSaved} />
     </>
   )
 }
 
+const savedArticlesKey = 'newsexplorer.savedArticles'
+
+function loadSavedArticles() {
+  try {
+    const articles = JSON.parse(localStorage.getItem(savedArticlesKey) ?? '[]')
+    if (!Array.isArray(articles)) return []
+    return articles.filter((article) => typeof article?.title === 'string' && /^https?:\/\//i.test(article.url ?? ''))
+  } catch {
+    return []
+  }
+}
+
 export default function App() {
+  const [savedArticles, setSavedArticles] = useState(loadSavedArticles)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(savedArticlesKey, JSON.stringify(savedArticles))
+    } catch {
+      // Saved articles remain available for this session if storage is unavailable.
+    }
+  }, [savedArticles])
+
+  function toggleSaved(article) {
+    setSavedArticles((current) => current.some(({ url }) => url === article.url)
+      ? current.filter(({ url }) => url !== article.url)
+      : [article, ...current])
+  }
   const [modal, setModal] = useState(null)
   const openSignIn = () => setModal('login')
   const closeModal = () => setModal(null)
@@ -52,8 +79,8 @@ export default function App() {
   return (
     <div className="app">
       <Routes>
-        <Route path="/" element={<HomePage onSignIn={openSignIn} />} />
-        <Route path="/saved-news" element={<SavedNews onSignIn={openSignIn} />} />
+        <Route path="/" element={<HomePage onSignIn={openSignIn} savedArticles={savedArticles} onToggleSaved={toggleSaved} />} />
+        <Route path="/saved-news" element={<SavedNews onSignIn={openSignIn} articles={savedArticles} onToggleSaved={toggleSaved} />} />
         <Route path="*" element={
           <main className="page-width saved-news">
             <h1>Page not found</h1>

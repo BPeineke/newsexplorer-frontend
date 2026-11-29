@@ -6,7 +6,7 @@ export default function Footer() {
       <p>© {new Date().getFullYear()} NewsExplorer</p>
       <nav aria-label="Footer navigation">
         <Link to="/">Home</Link>
-        <a href="https://tripleten.com/">TripleTen</a>
+        <a href="https://tripleten.com/" target="_blank" rel="noopener noreferrer">TripleTen</a>
       </nav>
     </footer>
   )

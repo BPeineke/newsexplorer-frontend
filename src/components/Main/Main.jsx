@@ -2,7 +2,7 @@ import About from '../About/About.jsx'
 import NewsCard from '../NewsCard/NewsCard.jsx'
 import Preloader from '../Preloader/Preloader.jsx'
 
-export default function Main({ search, onShowMore }) {
+export default function Main({ search, onShowMore, savedArticles, onToggleSaved }) {
   const { status, articles, visibleCount, message } = search
 
   return (
@@ -20,7 +20,13 @@ export default function Main({ search, onShowMore }) {
               <>
                 <ul className="news-grid">
                   {articles.slice(0, visibleCount).map((article) => (
-                    <li key={article.url}><NewsCard article={article} /></li>
+                    <li key={article.url}>
+                      <NewsCard
+                        article={article}
+                        saved={savedArticles.some(({ url }) => url === article.url)}
+                        onToggleSaved={onToggleSaved}
+                      />
+                    </li>
                   ))}
                 </ul>
                 {visibleCount < articles.length && (

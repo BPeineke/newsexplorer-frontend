@@ -19,6 +19,12 @@ Copy `.env.example` to `.env.local` and set `NEWS_API_KEY` to your
 The key is read server-side and must stay out of Git and client-side `VITE_*` variables.
 
 Both `npm run dev` and `npm run preview` serve the local `/api/news` endpoint.
-For a hosted build, deploy a same-origin `/api/news?q=...` server endpoint using
-the same response contract. Vite's preview server is for local checks.
-Check the NewsAPI plan terms before deploying.
+To test the production server locally, run `npm run build` then `npm start`.
+For deployment, use a Node.js host with build command `npm ci && npm run build`
+and start command `npm start`. Set `NEWS_API_KEY` as a server environment
+variable and use a NewsAPI plan that permits hosted use. The server handles
+direct navigation to `/saved-news` and keeps the news endpoint on the same
+origin as the frontend.
+
+Bookmarks are stored in the current browser. Account-backed saving is planned
+for the authentication and backend stage.

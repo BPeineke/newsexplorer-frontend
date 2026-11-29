@@ -12,13 +12,14 @@ export default function SearchForm({ onSearch }) {
   }
 
   return (
-    <form className="search" role="search" onSubmit={handleSubmit}>
+    <form className="search" role="search" noValidate onSubmit={handleSubmit}>
       <div className="search__controls">
         <label className="visually-hidden" htmlFor="news-query">Search for news</label>
         <input
           id="news-query"
           type="search"
           maxLength={500}
+          required
           placeholder="Enter topic"
           value={value}
           aria-invalid={error || undefined}
