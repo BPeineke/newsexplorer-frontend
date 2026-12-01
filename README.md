@@ -22,9 +22,34 @@ Both `npm run dev` and `npm run preview` serve the local `/api/news` endpoint.
 To test the production server locally, run `npm run build` then `npm start`.
 For deployment, use a Node.js host with build command `npm ci && npm run build`
 and start command `npm start`. Set `NEWS_API_KEY` as a server environment
-variable and use a NewsAPI plan that permits hosted use. The server handles
+variable. Set NODE_ENV=production to use the TripleTen NewsAPI proxy. The server handles
 direct navigation to `/saved-news` and keeps the news endpoint on the same
 origin as the frontend.
 
 Bookmarks are stored in the current browser. Account-backed saving is planned
 for the authentication and backend stage.
+
+### Deploy under an existing site path
+
+Build with VITE_APP_BASE=/newsecplorer/ and run the Node server on a separate
+port. For example, on a Linux host:
+
+```sh
+npm ci
+VITE_APP_BASE=/newsecplorer/ npm run build
+PORT=3010 npm start
+```
+
+Inside the existing HTTPS Nginx server block, add a route for the app.
+The trailing slash on proxy_pass strips the public prefix before forwarding.
+
+```nginx
+location = /newsecplorer { return 308 /newsecplorer/; }
+location /newsecplorer/ {
+    proxy_pass http://127.0.0.1:3010/;
+}
+```
+
+The same location serves the app, direct links such as
+/newsecplorer/saved-news, and /newsecplorer/api/news. Set a server-side
+NEWS_API_KEY to enable remote search through the TripleTen proxy. The server sends the key in the proxy query string for production and in the X-Api-Key header for local development.

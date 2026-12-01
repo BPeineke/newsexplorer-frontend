@@ -4,7 +4,8 @@ import Header from '../Header/Header.jsx'
 import Footer from '../Footer/Footer.jsx'
 import Main from '../Main/Main.jsx'
 import SavedNews from '../SavedNews/SavedNews.jsx'
-import ModalWithForm from '../ModalWithForm/ModalWithForm.jsx'
+import LoginModal from '../LoginModal/LoginModal.jsx'
+import RegisterModal from '../RegisterModal/RegisterModal.jsx'
 import { searchNews } from '../../utils/newsApi.js'
 import './App.css'
 
@@ -23,7 +24,7 @@ function HomePage({ onSignIn, savedArticles, onToggleSaved }) {
     try {
       const articles = await searchNews(query, request.signal)
       if (!request.signal.aborted) {
-        setSearch({ status: 'success', articles, visibleCount: 3 })
+        setSearch({ status: 'success', articles, visibleCount: 3, keyword: query })
       }
     } catch (error) {
       if (!request.signal.aborted) {
@@ -93,12 +94,4 @@ export default function App() {
       {modal === 'register' && <RegisterModal onClose={closeModal} onSwitch={openSignIn} />}
     </div>
   )
-}
-
-function LoginModal(props) {
-  return <ModalWithForm key="login" title="Sign in" alternate="Sign up" {...props} />
-}
-
-function RegisterModal(props) {
-  return <ModalWithForm key="register" title="Sign up" alternate="Sign in" register {...props} />
 }

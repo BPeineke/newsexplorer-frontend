@@ -3,7 +3,7 @@ import NewsCard from '../NewsCard/NewsCard.jsx'
 import Preloader from '../Preloader/Preloader.jsx'
 
 export default function Main({ search, onShowMore, savedArticles, onToggleSaved }) {
-  const { status, articles, visibleCount, message } = search
+  const { status, articles, visibleCount, message, keyword } = search
 
   return (
     <main>
@@ -24,7 +24,7 @@ export default function Main({ search, onShowMore, savedArticles, onToggleSaved 
                       <NewsCard
                         article={article}
                         saved={savedArticles.some(({ url }) => url === article.url)}
-                        onToggleSaved={onToggleSaved}
+                        onToggleSaved={(item) => onToggleSaved({ ...item, keyword })}
                       />
                     </li>
                   ))}

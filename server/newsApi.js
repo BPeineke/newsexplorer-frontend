@@ -1,6 +1,10 @@
 const DAY_MS = 24 * 60 * 60 * 1000
+const DEVELOPMENT_ENDPOINT = 'https://newsapi.org/v2/everything'
+const PRODUCTION_ENDPOINT = 'https://nomoreparties.co/news/v2/everything'
 
-export function createNewsHandler(apiKey) {
+export function createNewsHandler(apiKey, nodeEnv = process.env.NODE_ENV) {
+  const useProxy = nodeEnv === 'production'
+  const endpoint = useProxy ? PRODUCTION_ENDPOINT : DEVELOPMENT_ENDPOINT
   return async function handleNews(request, response) {
     function send(status, body) {
       response.writeHead(status, {
@@ -25,7 +29,7 @@ export function createNewsHandler(apiKey) {
     }
 
     const now = new Date()
-    const url = new URL('https://newsapi.org/v2/everything')
+    const url = new URL(endpoint)
     url.search = new URLSearchParams({
       q: query,
       from: new Date(now.getTime() - 7 * DAY_MS).toISOString(),
@@ -34,9 +38,12 @@ export function createNewsHandler(apiKey) {
       pageSize: '100',
     }).toString()
 
+    if (useProxy) url.searchParams.set('apiKey', apiKey)
+
     try {
       const upstream = await fetch(url, {
-        headers: { 'X-Api-Key': apiKey },
+        headers: useProxy ? undefined : { 'X-Api-Key': apiKey },
+        redirect: 'error',
         signal: AbortSignal.timeout(12_000),
       })
       if (upstream.status === 429) {

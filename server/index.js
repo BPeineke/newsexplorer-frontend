@@ -50,6 +50,6 @@ createServer(async (request, response) => {
   const stream = createReadStream(file)
   stream.on('error', () => response.destroy())
   stream.pipe(response)
-}).listen(Number(process.env.PORT || 3000), '0.0.0.0', () => {
+}).listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0', () => {
   console.log('NewsExplorer server is ready.')
 })

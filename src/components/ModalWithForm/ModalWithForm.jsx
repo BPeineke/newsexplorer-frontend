@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import closeIcon from '../../images/icons/close.svg'
 
 export default function ModalWithForm({ title, alternate, register, onClose, onSwitch }) {
   const dialogRef = useRef(null)
@@ -24,9 +25,7 @@ export default function ModalWithForm({ title, alternate, register, onClose, onS
     >
       <form className="modal__content" onSubmit={(event) => event.preventDefault()}>
         <button className="modal__close" type="button" aria-label="Close" onClick={onClose}>
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
+          <img src={closeIcon} width="24" height="24" alt="" />
         </button>
         <h2 id="modal-title">{title}</h2>
         <label>Email<input type="email" required autoComplete="email" placeholder="Enter email" /></label>

@@ -9,7 +9,7 @@ function httpUrl(value) {
 
 export async function searchNews(query, signal) {
   const params = new URLSearchParams({ q: query })
-  const response = await fetch('/api/news?' + params, { signal })
+  const response = await fetch(import.meta.env.BASE_URL + 'api/news?' + params, { signal })
   const data = await response.json().catch(() => null)
 
   if (!response.ok || !Array.isArray(data?.articles)) {
