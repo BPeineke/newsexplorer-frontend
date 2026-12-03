@@ -2,6 +2,14 @@
 
 React frontend for the TripleTen final project.
 
+[Open the deployed NewsExplorer app](https://wtwer.spacetechnology.net/newsecplorer/).
+
+## Reviewer demo
+
+Choose **Sign in** and use a made-up email and password. After signing in,
+search for a topic and bookmark an article. Open **Saved News** to view or
+remove it. The demo session and bookmarks persist in the current browser.
+
 ## Local development
 
 Use Node.js 22.12 or later on the 22.x line, or a newer supported LTS release.

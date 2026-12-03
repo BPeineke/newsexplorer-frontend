@@ -1,6 +1,6 @@
 const DAY_MS = 24 * 60 * 60 * 1000
 const DEVELOPMENT_ENDPOINT = 'https://newsapi.org/v2/everything'
-const PRODUCTION_ENDPOINT = 'https://nomoreparties.co/news/v2/everything'
+const PRODUCTION_ENDPOINT = 'https://news-api-proxy.up.railway.app/news/v2/everything'
 
 export function createNewsHandler(apiKey, nodeEnv = process.env.NODE_ENV) {
   const useProxy = nodeEnv === 'production'

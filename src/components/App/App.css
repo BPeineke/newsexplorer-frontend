@@ -484,3 +484,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.news-card__save[aria-disabled='true'] {
+  cursor: default;
+  color: #5c636c;
+}
+
+.news-card__tooltip {
+  position: absolute;
+  top: 18px;
+  right: 60px;
+  visibility: hidden;
+  max-width: calc(100% - 72px);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fff;
+  color: #1a1b22;
+  font-size: 12px;
+}
+
+.news-card__save[aria-disabled='true']:is(:hover, :focus-visible) + .news-card__tooltip {
+  visibility: visible;
+}

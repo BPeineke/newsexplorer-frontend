@@ -7,9 +7,10 @@ import SavedNews from '../SavedNews/SavedNews.jsx'
 import LoginModal from '../LoginModal/LoginModal.jsx'
 import RegisterModal from '../RegisterModal/RegisterModal.jsx'
 import { searchNews } from '../../utils/newsApi.js'
+import { checkDemoSession, clearDemoSession, createDemoSession } from '../../utils/demoSession.js'
 import './App.css'
 
-function HomePage({ onSignIn, savedArticles, onToggleSaved }) {
+function HomePage({ onSignIn, signedIn, savedArticles, onToggleSaved }) {
   const [search, setSearch] = useState({ status: 'idle' })
   const activeRequest = useRef(null)
 
@@ -26,9 +27,9 @@ function HomePage({ onSignIn, savedArticles, onToggleSaved }) {
       if (!request.signal.aborted) {
         setSearch({ status: 'success', articles, visibleCount: 3, keyword: query })
       }
-    } catch (error) {
+    } catch {
       if (!request.signal.aborted) {
-        setSearch({ status: 'error', message: error.message })
+        setSearch({ status: 'error' })
       }
     }
   }
@@ -39,8 +40,8 @@ function HomePage({ onSignIn, savedArticles, onToggleSaved }) {
 
   return (
     <>
-      <Header onSignIn={onSignIn} onSearch={handleSearch} />
-      <Main search={search} onShowMore={showMore} savedArticles={savedArticles} onToggleSaved={onToggleSaved} />
+      <Header onSignIn={onSignIn} signedIn={signedIn} onSearch={handleSearch} />
+      <Main signedIn={signedIn} search={search} onShowMore={showMore} savedArticles={savedArticles} onToggleSaved={onToggleSaved} />
     </>
   )
 }
@@ -58,6 +59,7 @@ function loadSavedArticles() {
 }
 
 export default function App() {
+  const [signedIn, setSignedIn] = useState(checkDemoSession)
   const [savedArticles, setSavedArticles] = useState(loadSavedArticles)
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export default function App() {
   }, [savedArticles])
 
   function toggleSaved(article) {
+    if (!signedIn) return
     setSavedArticles((current) => current.some(({ url }) => url === article.url)
       ? current.filter(({ url }) => url !== article.url)
       : [article, ...current])
@@ -77,11 +80,26 @@ export default function App() {
   const openSignIn = () => setModal('login')
   const closeModal = () => setModal(null)
 
+  function handleSignIn() {
+    createDemoSession()
+    setSignedIn(true)
+    closeModal()
+  }
+
+  function handleAccountAction() {
+    if (!signedIn) {
+      openSignIn()
+      return
+    }
+    clearDemoSession()
+    setSignedIn(false)
+  }
+
   return (
     <div className="app">
       <Routes>
-        <Route path="/" element={<HomePage onSignIn={openSignIn} savedArticles={savedArticles} onToggleSaved={toggleSaved} />} />
-        <Route path="/saved-news" element={<SavedNews onSignIn={openSignIn} articles={savedArticles} onToggleSaved={toggleSaved} />} />
+        <Route path="/" element={<HomePage signedIn={signedIn} onSignIn={handleAccountAction} savedArticles={savedArticles} onToggleSaved={toggleSaved} />} />
+        <Route path="/saved-news" element={<SavedNews signedIn={signedIn} onSignIn={handleAccountAction} articles={savedArticles} onToggleSaved={toggleSaved} />} />
         <Route path="*" element={
           <main className="page-width saved-news">
             <h1>Page not found</h1>
@@ -90,8 +108,8 @@ export default function App() {
         } />
       </Routes>
       <Footer />
-      {modal === 'login' && <LoginModal onClose={closeModal} onSwitch={() => setModal('register')} />}
-      {modal === 'register' && <RegisterModal onClose={closeModal} onSwitch={openSignIn} />}
+      {modal === 'login' && <LoginModal onSubmit={handleSignIn} onClose={closeModal} onSwitch={() => setModal('register')} />}
+      {modal === 'register' && <RegisterModal onSubmit={handleSignIn} onClose={closeModal} onSwitch={openSignIn} />}
     </div>
   )
 }
