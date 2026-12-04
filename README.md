@@ -1,6 +1,6 @@
 # NewsExplorer
 
-React frontend for the TripleTen final project.
+React frontend for the TripleTen final project. NewsExplorer project
 
 [Open the deployed NewsExplorer app](https://wtwer.spacetechnology.net/newsecplorer/).
 
@@ -61,3 +61,8 @@ location /newsecplorer/ {
 The same location serves the app, direct links such as
 /newsecplorer/saved-news, and /newsecplorer/api/news. Set a server-side
 NEWS_API_KEY to enable remote search through the TripleTen proxy. The server sends the key in the proxy query string for production and in the X-Api-Key header for local development.
+
+## Project Pitch Video
+
+Check out [this video](https://drive.google.com/file/d/1oxUlQa2b_rxp-KoVshiTyLXUcc77RO5w/view?usp=sharing), where I describe my
+project and some challenges I faced while building it.
