@@ -12,7 +12,7 @@ export default function NewsCard({ article, saved, onToggleSaved, savedPage = fa
   const date = new Date(article.publishedAt)
   const hasDate = article.publishedAt && Number.isFinite(date.getTime())
   const showImage = article.image && failedImage !== article.image
-  const actionLabel = savedPage ? 'Remove bookmark' : 'Bookmark'
+  const actionLabel = savedPage ? 'Remove article:' : saved ? 'Remove bookmark:' : 'Bookmark'
   const actionIcon = savedPage ? trashIcon : saved && canSave ? bookmarkedIcon : bookmarkIcon
 
   return (
@@ -38,11 +38,7 @@ export default function NewsCard({ article, saved, onToggleSaved, savedPage = fa
           aria-pressed={savedPage ? undefined : Boolean(saved && canSave)}
           onClick={() => { if (canSave) onToggleSaved(article) }}
         >
-          <span
-            className="news-card__icon"
-            aria-hidden="true"
-            style={{ '--card-icon': `url(${actionIcon})` }}
-          />
+          <img className="news-card__icon" src={actionIcon} width="24" height="24" alt="" />
         </button>
         {!canSave && <span className="news-card__tooltip" aria-hidden="true">Sign in to save articles</span>}
       </div>

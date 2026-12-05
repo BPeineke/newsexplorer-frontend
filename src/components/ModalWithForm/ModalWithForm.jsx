@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import closeIcon from '../../images/icons/close.svg'
 
-export default function ModalWithForm({ title, alternate, register, onClose, onSwitch, onSubmit }) {
+export default function ModalWithForm({ title, alternate, children, onClose, onSwitch, onSubmit }) {
   const dialogRef = useRef(null)
+  const titleId = useId()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -14,7 +15,7 @@ export default function ModalWithForm({ title, alternate, register, onClose, onS
     <dialog
       className="modal"
       ref={dialogRef}
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -23,20 +24,17 @@ export default function ModalWithForm({ title, alternate, register, onClose, onS
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <form className="modal__content" onSubmit={(event) => {
-        event.preventDefault()
-        onSubmit()
-      }}>
         <button className="modal__close" type="button" aria-label="Close" onClick={onClose}>
           <img src={closeIcon} width="24" height="24" alt="" />
         </button>
-        <h2 id="modal-title">{title}</h2>
-        <p>Demo only. Use a made-up email and password.</p>
-        <label>Email<input type="email" required autoComplete="email" placeholder="Enter email" /></label>
-        <label>Password<input type="password" required autoComplete={register ? 'new-password' : 'current-password'} placeholder="Enter password" /></label>
-        {register && <label>Username<input required autoComplete="username" placeholder="Enter username" /></label>}
+      <form className="modal__content" noValidate onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit(event.currentTarget)
+      }}>
+        <h2 id={titleId}>{title}</h2>
+        {children}
         <button className="modal__submit" type="submit">{title}</button>
-        <p>or <button className="modal__switch" type="button" onClick={onSwitch}>{alternate}</button></p>
+        <p className="modal__alternate">or <button className="modal__switch" type="button" onClick={onSwitch}>{alternate}</button></p>
       </form>
     </dialog>
   )

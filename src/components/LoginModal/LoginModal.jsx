@@ -1,5 +1,5 @@
-import ModalWithForm from '../ModalWithForm/ModalWithForm.jsx'
+import AuthFormFields from '../AuthFormFields/AuthFormFields.jsx'
 
-export default function LoginModal({ onClose, onSwitch, onSubmit }) {
-  return <ModalWithForm title="Sign in" alternate="Sign up" onSubmit={onSubmit} onClose={onClose} onSwitch={onSwitch} />
+export default function LoginModal(props) {
+  return <AuthFormFields title="Sign in" alternate="Sign up" {...props} />
 }
